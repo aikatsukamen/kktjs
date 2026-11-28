@@ -150,6 +150,7 @@ import {
   openImage,
   openImageAll,
 } from '../app/ui-helpers';
+import { openMediaViewer, stepMedia, closeMediaViewer } from '../app/media-viewer';
 import {
   actFollow,
   actUnFollow,
@@ -382,6 +383,11 @@ export function registerMigratedMethods(): void {
     runAcct: (app: any, arg0: any) => runAcct(app, arg0),
     runReply: (app: any, arg0: any) => runReply(app, arg0),
     runToast: (app: any, arg0: any) => runToast(app, arg0),
+
+    // メディアビューア（拡大表示の前後移動）。
+    openMediaViewer: (app: any, media: any, list: any) => openMediaViewer(app, media, list),
+    stepMedia: (app: any, delta: any) => stepMedia(app, delta),
+    closeMediaViewer: (app: any) => closeMediaViewer(app),
     runAuthClient: (app: any) => runAuthClient(app),
     runUserId: (app: any) => runUserId(app),
     runListSearch: (app: any) => runListSearch(app),

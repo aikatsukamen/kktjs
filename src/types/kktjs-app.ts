@@ -99,6 +99,8 @@ export interface KktjsApp {
   // 表示状態
   showMedia: boolean;
   modal_media: MediaAttachment | string;
+  modal_media_list: MediaAttachment[];
+  modal_media_index: number;
 
   // ---- メソッド（app 経由で相互に呼び出せるよう緩く宣言） ----
   updateWrapperBM(list: Status[], kind: string): void;

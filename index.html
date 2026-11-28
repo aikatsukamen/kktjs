@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <title>kktjs</title>
   <link rel="stylesheet" href="css/emojipicker.css">
-  <link rel="stylesheet" href="css/style.css?v=1131">
+  <link rel="stylesheet" href="css/style.css?v=1136">
   <link rel="stylesheet" href="css/font-awesome.min.css">
   <link rel="stylesheet" href="css/addtohomescreen.css">
   <!-- SFC(.vue) の <style scoped> は Vite が自動でバンドル・注入する（手動 link 不要）。 -->
@@ -164,9 +164,11 @@
     </div>
     <media v-if="showMedia">
       <template #header>
-      <div class="modalbutton flex center" v-on:click="showMedia = false; modal_media = '';">
-        <span class="media-close-btn" v-on:click.stop="showMedia = false; modal_media = '';" title="Close">×</span>
-        <span class="fullimage-wrap" v-on:click.stop="">
+      <div class="modalbutton flex center" v-on:click="closeMediaViewer();">
+        <span class="media-close-btn" v-on:click.stop="closeMediaViewer();" title="Close">×</span>
+        <span v-if="modal_media_list.length > 1" class="media-ctrl-btn media-prev-btn" v-on:click.stop="stepMedia(-1);" title="Previous"><i class="fa fa-chevron-left"></i></span>
+        <span v-if="modal_media_list.length > 1" class="media-ctrl-btn media-next-btn" v-on:click.stop="stepMedia(1);" title="Next"><i class="fa fa-chevron-right"></i></span>
+        <span class="fullimage-wrap" v-on:click.stop="" :key="'mv' + modal_media_index + '_' + (modal_media.id || modal_media.url)">
           <img v-if="null != modal_media.remote_url && ('image' == modal_media.type || 'unknown' == modal_media.type)" :src="modal_media.remote_url" alt="" class="fullimage">
           <img v-else-if="'image' == modal_media.type" :src="modal_media.url" alt="" class="fullimage">
           <video v-else-if="null != modal_media.remote_url" :src="modal_media.remote_url" class="fullimage" v-play="true" autoplay loop></video>
@@ -831,7 +833,7 @@
                       </div>
                     </div>
                     <div v-if="0 != issue.reblog.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                      <a v-for="media in issue.reblog.media_attachments" @click="modal_media = media;showMedia = true;">
+                      <a v-for="media in issue.reblog.media_attachments" @click="openMediaViewer(media, issue.reblog.media_attachments)">
                         <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                         <span v-if="issue.loading_media && ('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" class="media"></span>
                         <img v-else-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
@@ -933,7 +935,7 @@
                       </div>
                     </div>
                     <div v-if="0 != issue.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                      <a v-for="media in issue.media_attachments" @click="modal_media = media;showMedia = true;">
+                      <a v-for="media in issue.media_attachments" @click="openMediaViewer(media, issue.media_attachments)">
                         <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                         <span v-if="issue.loading_media && ('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" class="media"></span>
                         <img v-else-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
@@ -1088,7 +1090,7 @@
                       </div>
                     </div>
                     <div v-if="0 != issue.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                      <a v-for="media in issue.media_attachments" @click="modal_media = media;showMedia = true;">
+                      <a v-for="media in issue.media_attachments" @click="openMediaViewer(media, issue.media_attachments)">
                         <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                         <span v-if="issue.loading_media && ('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" class="media"></span>
                         <img v-else-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
@@ -1261,7 +1263,7 @@
                     </div>
                   </div>
                   <div v-if="0 != issue.status.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                    <a v-for="media in issue.status.media_attachments" @click="modal_media = media;showMedia = true;">
+                    <a v-for="media in issue.status.media_attachments" @click="openMediaViewer(media, issue.status.media_attachments)">
                       <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                       <span v-if="issue.loading_media && ('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" class="media"></span>
                       <img v-else-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
@@ -1468,7 +1470,7 @@
                       </div>
                     </div>
                     <div v-if="0 != issue.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                      <a v-for="media in issue.media_attachments" @click="modal_media = media;showMedia = true;">
+                      <a v-for="media in issue.media_attachments" @click="openMediaViewer(media, issue.media_attachments)">
                         <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                         <span v-if="issue.loading_media && ('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" class="media"></span>
                         <img v-else-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
@@ -1599,7 +1601,7 @@
                     </div>
                   </div>
                   <div v-if="0 != issue.reblog.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                    <a v-for="media in issue.reblog.media_attachments" @click="modal_media = media;showMedia = true;">
+                    <a v-for="media in issue.reblog.media_attachments" @click="openMediaViewer(media, issue.reblog.media_attachments)">
                       <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                       <span v-if="issue.loading_media && ('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" class="media"></span>
                       <img v-else-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
@@ -1696,7 +1698,7 @@
                     </div>
                   </div>
                   <div v-if="0 != issue.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                    <a v-for="media in issue.media_attachments" @click="modal_media = media;showMedia = true;">
+                    <a v-for="media in issue.media_attachments" @click="openMediaViewer(media, issue.media_attachments)">
                       <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                       <span v-if="issue.loading_media && ('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" class="media"></span>
                       <img v-else-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
@@ -1830,7 +1832,7 @@
                   </div>
                 </div>
                 <div v-if="0 != issue.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                  <a v-for="media in issue.media_attachments" @click="modal_media = media;showMedia = true;">
+                  <a v-for="media in issue.media_attachments" @click="openMediaViewer(media, issue.media_attachments)">
                     <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                     <img v-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
                     <i v-if="'video' == media.type || ('gifv' == media.type && '1' == optAutoPlay)" class="fa fa-fw fa-play-circle-o color-pk"></i>
@@ -1934,7 +1936,7 @@
                   </div>
                 </div>
                 <div v-if="0 != detail.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                  <a v-for="media in detail.media_attachments" @click="modal_media = media;showMedia = true;">
+                  <a v-for="media in detail.media_attachments" @click="openMediaViewer(media, detail.media_attachments)">
                     <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                     <img v-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
                     <i v-if="'video' == media.type || ('gifv' == media.type && '1' == optAutoPlay)" class="fa fa-fw fa-play-circle-o color-pk"></i>
@@ -2075,7 +2077,7 @@
                   </div>
                 </div>
                 <div v-if="0 != issue.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                  <a v-for="media in issue.media_attachments" @click="modal_media = media;showMedia = true;">
+                  <a v-for="media in issue.media_attachments" @click="openMediaViewer(media, issue.media_attachments)">
                     <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                     <img v-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
                     <i v-if="'video' == media.type || ('gifv' == media.type && '1' == optAutoPlay)" class="fa fa-fw fa-play-circle-o color-pk"></i>
@@ -2268,7 +2270,7 @@
                     </div>
                   </div>
                   <div v-if="0 != issue.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                    <a v-for="media in issue.media_attachments" @click="modal_media = media;showMedia = true;">
+                    <a v-for="media in issue.media_attachments" @click="openMediaViewer(media, issue.media_attachments)">
                       <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                       <img v-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
                       <i v-if="'video' == media.type || ('gifv' == media.type && '1' == optAutoPlay)" class="fa fa-fw fa-play-circle-o color-pk"></i>
@@ -2402,7 +2404,7 @@
                     </div>
                   </div>
                   <div v-if="0 != issue.reblog.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                    <a v-for="media in issue.reblog.media_attachments" @click="modal_media = media;showMedia = true;">
+                    <a v-for="media in issue.reblog.media_attachments" @click="openMediaViewer(media, issue.reblog.media_attachments)">
                       <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                       <img v-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
                       <i v-if="'video' == media.type || ('gifv' == media.type && '1' == optAutoPlay)" class="fa fa-fw fa-play-circle-o color-pk"></i>
@@ -2497,7 +2499,7 @@
                     </div>
                   </div>
                   <div v-if="0 != issue.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                    <a v-for="media in issue.media_attachments" @click="modal_media = media;showMedia = true;">
+                    <a v-for="media in issue.media_attachments" @click="openMediaViewer(media, issue.media_attachments)">
                       <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                       <img v-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
                       <i v-if="'video' == media.type || ('gifv' == media.type && '1' == optAutoPlay)" class="fa fa-fw fa-play-circle-o color-pk"></i>
@@ -2937,7 +2939,7 @@
                   </div>
                 </div>
                 <div v-if="0 != issue.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                  <a v-for="media in issue.media_attachments" @click="modal_media = media;showMedia = true;">
+                  <a v-for="media in issue.media_attachments" @click="openMediaViewer(media, issue.media_attachments)">
                     <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                     <img v-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
                     <i v-if="'video' == media.type || ('gifv' == media.type && '1' == optAutoPlay)" class="fa fa-fw fa-play-circle-o color-pk"></i>
@@ -3079,7 +3081,7 @@
                 </div>
               </div>
               <div v-if="0 != katsu.reply.media_attachments" class="media-wrapper bgcolor-gray hidden flex">
-                <a v-for="media in katsu.reply.media_attachments" @click="modal_media = media;showMedia = true;">
+                <a v-for="media in katsu.reply.media_attachments" @click="openMediaViewer(media, katsu.reply.media_attachments)">
                   <video v-if="'gifv' == media.type && '2' == optAutoPlay" :src="media.url" class="media" playsinline muted autoplay loop></video>
                   <img v-if="('gifv' != media.type || ('gifv' == media.type && '1' == optAutoPlay))" :src="checkMedia(media.preview_url, media.remote_url)" :alt="media.description" :title="media.description" class="media" onerror="this.src=IMG_DUMMY">
                   <i v-if="'video' == media.type || ('gifv' == media.type && '1' == optAutoPlay)" class="fa fa-fw fa-play-circle-o color-pk"></i>
@@ -3186,7 +3188,7 @@
             </div>
             <div v-if="0 != katsu['media_previews'].length" class="form-option">
               <div class="media-wrapper bgcolor-gray hidden flex">
-                <a v-for="(media, index) in katsu['media_previews']" @click="modal_media = media;showMedia = true;">
+                <a v-for="(media, index) in katsu['media_previews']" @click="openMediaViewer(media, katsu['media_previews'])">
                   <img v-if="null != katsu['media_attachments'][index] && ('image' == katsu['media_attachments'][index].type || 'image' == katsu['media_previews'][index].type)" :src="katsu['media_previews'][index].url" class="media">
                   <img v-else-if="'image' == katsu['media_previews'][index].type" :src="media.url" class="media gray">
                   <img v-else-if="null != katsu['media_attachments'][index] && ('video' == katsu['media_attachments'][index].type || 'gifv' == katsu['media_attachments'][index].type)" :src="katsu['media_attachments'][index].preview_url" class="media">

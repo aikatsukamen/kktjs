@@ -1386,6 +1386,44 @@ small.button, .form-wrapper small.button {
 .media-close-btn:active{
   background-color: rgba(0, 0, 0, .8);
 }
+/* 拡大表示の操作アイコン（前・次）。閉じるボタンと同じ丸形。
+   .fa の font 短縮指定に負けないよう、アイコン側のサイズは i に直接指定する。 */
+.media-ctrl-btn{
+  position: fixed;
+  z-index: 10001;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .55);
+  border-radius: 50%;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+.media-ctrl-btn:active{
+  background-color: rgba(0, 0, 0, .8);
+}
+.media-ctrl-btn > .fa{
+  font-size: 26px;
+  line-height: 1;
+}
+/* 前・次: 画面左右の縦中央 */
+.media-prev-btn,
+.media-next-btn{
+  top: 50%;
+  transform: translateY(-50%);
+}
+.media-prev-btn{
+  left: calc(env(safe-area-inset-left, 0px) + 12px);
+}
+.media-next-btn{
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+}
 
 /*  Confirm Modal
 --------------------------- */

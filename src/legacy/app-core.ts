@@ -301,6 +301,9 @@ var __kktjsApp = Vue.createApp({
         'confs': {},
         'code': '',
         'modal_media': '',
+        // 拡大表示中の添付一覧と位置（前後移動用）。media-viewer.ts で管理。
+        'modal_media_list': [],
+        'modal_media_index': 0,
         'modal_issue': '',
         'result_text': '',
         'result_type': '',
@@ -842,6 +845,15 @@ var __kktjsApp = Vue.createApp({
         },
         'runToast': function (a, b) {
             return window.__kktjsMethods['runToast'](this, a, b);
+        },
+        'openMediaViewer': function (a, b) {
+            return window.__kktjsMethods['openMediaViewer'](this, a, b);
+        },
+        'stepMedia': function (a) {
+            return window.__kktjsMethods['stepMedia'](this, a);
+        },
+        'closeMediaViewer': function () {
+            return window.__kktjsMethods['closeMediaViewer'](this);
         },
         'runAuthClient': function (a, b) {
             return window.__kktjsMethods['runAuthClient'](this, a, b);
