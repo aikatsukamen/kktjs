@@ -576,11 +576,6 @@ var __kktjsApp = Vue.createApp({
         this.setNotifSound('soundoff', null);
         this.setNotifSound('sound', BOOP);
         this.setNotifSound('soundex', BOOP_EX);
-        if (this.ua == 'ios' && this.optThemeSound != 'off') {
-            this.result_lock = true;
-            this.result_text = 'タップして通知音を有効化';
-            this.error_cnt = 0;
-        }
     },
     'watch': {
         'user': 'runSettingUser',

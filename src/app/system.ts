@@ -72,11 +72,23 @@ export function setNotifSound(_app: KktjsApp, elementId: string, url: string | n
       context.decodeAudioData(request.response, function (buffer: AudioBuffer) {
         const el = document.getElementById(elementId);
         if (!el) return;
-        el.addEventListener('click', function () {
+        const play = function () {
           const src = context.createBufferSource();
           src.buffer = buffer;
           src.connect(context.destination);
           src.start(0);
+        };
+        el.addEventListener('click', function () {
+          if (context.state === 'running') {
+            play();
+            return;
+          }
+          // まだ音を出せない状態（ページを開いてから未操作など）。停止中に start() すると
+          // 溜まった音が再開時に一斉に鳴るため、すぐ再開できたときだけ鳴らす。
+          const requestedAt = Date.now();
+          context.resume().then(function () {
+            if (Date.now() - requestedAt < 500) play();
+          }).catch(function () { /* 許可されなければ鳴らさない */ });
         });
       });
     }

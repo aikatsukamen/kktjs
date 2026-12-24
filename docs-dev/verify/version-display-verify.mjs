@@ -23,7 +23,7 @@ const server = createServer((req, res) => {
 await new Promise(r => server.listen(PORT, r));
 
 // package.json の version を取得
-const pkgVersion = JSON.parse(readFileSync(new URL('../../home/claude/kktjs/package.json', import.meta.url).pathname, 'utf-8')).version;
+const pkgVersion = JSON.parse(readFileSync(join(DOCS, '..', 'package.json'), 'utf-8')).version;
 
 const fail = [];
 let browser;

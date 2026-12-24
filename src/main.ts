@@ -24,6 +24,7 @@ import './legacy/app-core';
 // (2) 型付きで切り出した機能
 import { initViewportHeight } from './features/viewport-height';
 import { initResumeReconnect } from './features/resume-reconnect';
+import { initAudioUnlock } from './features/audio-unlock';
 
 // (3) inline ハンドラ用ユーティリティ
 import {
@@ -41,6 +42,7 @@ import { asset, getBasePath, getAppOrigin } from './core/base-path';
 // --- 機能の初期化 ---
 initViewportHeight();
 initResumeReconnect();
+initAudioUnlock();
 
 // --- window への公開 ---
 // inline ハンドラ（onkeyup/oninput 等）から呼ばれる関数群
